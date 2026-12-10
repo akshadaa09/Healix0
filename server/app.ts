@@ -25,6 +25,9 @@ import { isWhatsAppConfigured } from './services/whatsapp'
 export function createApp() {
   const app = express()
 
+  // Trust Render / reverse proxy X-Forwarded-* headers for rate limiting & secure cookies
+  app.set('trust proxy', 1)
+
   app.use(
     helmet({
       contentSecurityPolicy: false, // Handled by Next.js / browser Maps scripts
@@ -32,12 +35,20 @@ export function createApp() {
     }),
   )
   app.use(
+    '/api',
     cors({
-      origin: env.FRONTEND_URL,
+      origin(origin, callback) {
+        if (!origin || env.ALLOWED_ORIGINS.includes(origin)) {
+          callback(null, true)
+          return
+        }
+        callback(new Error(`Origin ${origin} not allowed by CORS`))
+      },
       credentials: true,
     }),
   )
   app.use(
+    '/api',
     express.json({
       limit: '6mb',
       verify: (req, _res, buf) => {
@@ -45,7 +56,7 @@ export function createApp() {
       },
     }),
   )
-  app.use(cookieParser())
+  app.use('/api', cookieParser())
   app.use('/api', apiRateLimiter)
 
   app.get('/api/health', (_req, res) => {

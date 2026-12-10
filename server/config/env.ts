@@ -8,8 +8,11 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') })
 
 const trim = (v?: string) => (v ?? '').trim()
 const isProd = trim(process.env.NODE_ENV) === 'production'
+const isTestRunner =
+  trim(process.env.NODE_ENV) === 'test' ||
+  process.argv.some((a) => a.includes('.test.'))
 
-const mongoUri = trim(process.env.MONGODB_URI)
+const mongoUri = trim(process.env.MONGODB_URI) || (isTestRunner ? 'mongodb://127.0.0.1:27017/healix-test' : '')
 if (!mongoUri) {
   throw new Error('MONGODB_URI is required in environment variables. Refusing to fall back to localhost.')
 }
@@ -42,13 +45,33 @@ function collectMapServerKeys(): string[] {
 
 const mapServerKeys = collectMapServerKeys()
 
+const renderExternalUrl = trim(process.env.RENDER_EXTERNAL_URL).replace(/\/+$/, '')
+const rawFrontendUrls = trim(process.env.FRONTEND_URL)
+  .split(',')
+  .map((u) => u.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+const primaryFrontendUrl = rawFrontendUrls[0] || renderExternalUrl || 'http://localhost:3000'
+const localDevOrigins = isProd
+  ? []
+  : [
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'http://localhost:4000',
+      'http://127.0.0.1:3000',
+      'http://127.0.0.1:4000',
+    ]
+const allowedOrigins = Array.from(
+  new Set([primaryFrontendUrl, ...rawFrontendUrls, renderExternalUrl, ...localDevOrigins].filter(Boolean)),
+)
+
 export const env = {
   PORT: Number(trim(process.env.PORT) || 4000),
   NODE_ENV: trim(process.env.NODE_ENV) || 'development',
   IS_PROD: isProd,
   MONGODB_URI: mongoUri,
   MONGODB_DB_NAME: trim(process.env.MONGODB_DB_NAME) || 'healix',
-  FRONTEND_URL: trim(process.env.FRONTEND_URL) || 'http://localhost:3000',
+  FRONTEND_URL: primaryFrontendUrl,
+  ALLOWED_ORIGINS: allowedOrigins,
   JWT_SECRET: jwtSecret || 'healix-dev-only-jwt-secret-change-in-production',
   JWT_EXPIRES_IN: trim(process.env.JWT_EXPIRES_IN) || '7d',
   GEMINI_API_KEY: trim(process.env.GEMINI_API_KEY),

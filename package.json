@@ -8,7 +8,8 @@
     "dev:web": "next dev",
     "dev:server": "tsx watch server/index.ts",
     "build": "next build --webpack",
-    "start": "concurrently -n API,WEB \"npx tsx server/index.ts\" \"next start\"",
+    "start": "npx tsx server/index.ts --serve-frontend",
+    "start:split": "concurrently -n API,WEB \"npx tsx server/index.ts\" \"next start\"",
     "seed": "tsx server/seed/runSeed.ts",
     "test:api": "tsx --test server/tests/api.test.ts"
   },
