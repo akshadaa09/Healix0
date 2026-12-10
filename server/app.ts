@@ -24,6 +24,16 @@ import { isWhatsAppConfigured } from './services/whatsapp'
 
 export function createApp() {
   const app = express()
+  app.set('trust proxy', 1)
+
+  const allowedOrigins = Array.from(
+    new Set(
+      [env.FRONTEND_URL, process.env.RENDER_EXTERNAL_URL || '']
+        .flatMap((v) => v.split(','))
+        .map((v) => v.trim())
+        .filter(Boolean),
+    ),
+  )
 
   app.use(
     helmet({
@@ -33,7 +43,7 @@ export function createApp() {
   )
   app.use(
     cors({
-      origin: env.FRONTEND_URL,
+      origin: allowedOrigins.length <= 1 ? allowedOrigins[0] || env.FRONTEND_URL : allowedOrigins,
       credentials: true,
     }),
   )

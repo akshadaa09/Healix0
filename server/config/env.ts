@@ -43,12 +43,12 @@ function collectMapServerKeys(): string[] {
 const mapServerKeys = collectMapServerKeys()
 
 export const env = {
-  PORT: Number(trim(process.env.PORT) || 4000),
+  PORT: Number(trim(process.env.API_PORT) || (trim(process.env.RENDER) ? '4000' : trim(process.env.PORT)) || 4000),
   NODE_ENV: trim(process.env.NODE_ENV) || 'development',
   IS_PROD: isProd,
   MONGODB_URI: mongoUri,
   MONGODB_DB_NAME: trim(process.env.MONGODB_DB_NAME) || 'healix',
-  FRONTEND_URL: trim(process.env.FRONTEND_URL) || 'http://localhost:3000',
+  FRONTEND_URL: trim(process.env.FRONTEND_URL) || trim(process.env.RENDER_EXTERNAL_URL) || 'http://localhost:3000',
   JWT_SECRET: jwtSecret || 'healix-dev-only-jwt-secret-change-in-production',
   JWT_EXPIRES_IN: trim(process.env.JWT_EXPIRES_IN) || '7d',
   GEMINI_API_KEY: trim(process.env.GEMINI_API_KEY),
