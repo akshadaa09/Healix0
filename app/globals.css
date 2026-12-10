@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-devanagari), 'Inter', 'Nirmala UI', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sage: var(--sage);
+  --color-forest: var(--forest);
+  --color-coral: var(--coral);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+  --radius-3xl: calc(var(--radius) + 18px);
+}
+
+:root {
+  color-scheme: light;
+  /* Warm Ivory / Pure White / Soft Sage / Forest Green / Muted Coral + grey neutrals */
+  --background: #faf9f6;
+  --foreground: #1f2a24;
+  --card: #ffffff;
+  --card-foreground: #1f2a24;
+  --popover: #ffffff;
+  --popover-foreground: #1f2a24;
+  --primary: #254c3b;
+  --primary-foreground: #faf9f6;
+  --secondary: #dce8df;
+  --secondary-foreground: #254c3b;
+  --muted: #f1efe9;
+  --muted-foreground: #5f6b64;
+  --accent: #d8a18a;
+  --accent-foreground: #3d2318;
+  --destructive: #b4483a;
+  --border: #e6e3dc;
+  --input: #e6e3dc;
+  --ring: #254c3b;
+  --chart-1: #254c3b;
+  --chart-2: #d8a18a;
+  --chart-3: #8fb39c;
+  --chart-4: #dce8df;
+  --chart-5: #5f6b64;
+  --sage: #dce8df;
+  --forest: #254c3b;
+  --coral: #d8a18a;
+  --radius: 0.875rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  ::selection {
+    background: var(--secondary);
+    color: var(--primary);
+  }
+}
+
+@layer utilities {
+  .text-display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@keyframes healix-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes healix-pulse-line {
+  0% {
+    stroke-dashoffset: 120;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-float {
+  animation: healix-float 6s ease-in-out infinite;
+}
+
+.pictogram-draw path,
+.pictogram-draw circle,
+.pictogram-draw line,
+.pictogram-draw polyline {
+  stroke-dasharray: 120;
+  animation: healix-pulse-line 1.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .pictogram-draw path,
+  .pictogram-draw circle,
+  .pictogram-draw line,
+  .pictogram-draw polyline {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* Global Elderly / Senior-Friendly Mode */
+html[data-elderly='true'] {
+  font-size: 18px;
+}
+
+html[data-elderly='true'] body {
+  letter-spacing: 0.01em;
+  line-height: 1.65;
+}
+
+html[data-elderly='true'] button,
+html[data-elderly='true'] a[class*='rounded-full'],
+html[data-elderly='true'] [role='tab'] {
+  font-weight: 700 !important;
+  min-height: 44px;
+  border-width: 2px;
+}
+
+html[data-elderly='true'] p,
+html[data-elderly='true'] li,
+html[data-elderly='true'] label {
+  font-size: 1.05rem;
+}
+
+html[data-elderly='true'] svg.lucide-mic,
+html[data-elderly='true'] svg.lucide-volume-2 {
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke-width: 2.4;
+}
